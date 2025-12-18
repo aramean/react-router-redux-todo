@@ -2,10 +2,13 @@
 import { createServer } from "miragejs";
 
 export function makeServer() {
+  const namespace = "/api/v1";
+
   return createServer({
     routes() {
-      this.namespace = "api/v1"
+      this.namespace = namespace
 
+      // Seed
       let todos = [
           { id: 1, text: "React" , done: false },
           { id: 2, text: "React Router", done: false },
@@ -27,9 +30,19 @@ export function makeServer() {
         todos.push(newTodo);
         return newTodo;
       });
+
+      this.put("/todos/:id", (schema, request) => {
+        const id = Number(request.params.id);
+        const attrs = JSON.parse(request.requestBody);
+        const todo = todos.find(t => t.id === id);
+        todo.done = attrs.done
+        
+        console.log(todo)
+        return todo;
+      });
       
       // Let all non-/api requests pass
-      this.passthrough((req) => !req.url.startsWith("/api"));
+      this.passthrough((req) => !req.url.startsWith(namespace));
     },
   });
 }
